@@ -3,7 +3,10 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Three.js](https://img.shields.io/badge/Three.js-0.183-000000?logo=three.js&logoColor=white)](https://threejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Vercel](https://img.shields.io/badge/Play%20Live-Vercel-000000?logo=vercel&logoColor=white)](https://sankranti-skyward-a-village-sandbox.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F4B41A.svg)](./LICENSE)
+
+**Live Demo:** [sankranti-skyward-a-village-sandbox.vercel.app](https://sankranti-skyward-a-village-sandbox.vercel.app/)
 
 ---
 
@@ -148,6 +151,8 @@ npm run preview
 ---
 
 ## 8. Deployment (Vercel)
+
+- **Live Deployment:** [https://sankranti-skyward-a-village-sandbox.vercel.app/](https://sankranti-skyward-a-village-sandbox.vercel.app/)
 
 This repository includes a pre-configured [`vercel.json`](./vercel.json) for zero-config static deployment on Vercel:
 - **Framework Preset:** `Vite`
