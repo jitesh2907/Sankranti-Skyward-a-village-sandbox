@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sankranti Skyward — Village Sandbox</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD: Time of Day & Festival Spirit Meter -->
+      <header id="top-hud">
+        <div class="phase-card">
+          <div class="phase-pills" id="phase-pills">
+            <button type="button" class="phase-pill active" data-phase="0" title="Jump to Dawn">1. Dawn</button>
+            <button type="button" class="phase-pill" data-phase="1" title="Jump to Noon — Rooftop Arena">2. Noon</button>
+            <button type="button" class="phase-pill" data-phase="2" title="Jump to Dusk — Hearth &amp; Bull Run">3. Dusk</button>
+            <button type="button" class="phase-pill" data-phase="3" title="Jump to Night — Bhogi Finale">4. Night</button>
+            <button type="button" id="mute-audio-btn" class="mini-btn" title="Toggle Dynamic Soundscape">Audio: On</button>
+          </div>
+          <div class="phase-title-row">
+            <h1 id="phase-title">Phase 1: Dawn — The Rangoli &amp; Harvest</h1>
+            <span id="phase-subtitle">Gather powders, sugarcane &amp; marigolds; draw symmetrical Muggu in courtyards</span>
+          </div>
+          <div class="spirit-meter-wrap">
+            <div class="spirit-label-row">
+              <span>Festival Spirit</span>
+              <span id="spirit-value">0 / 100</span>
+            </div>
+            <div class="spirit-bar-track">
+              <div id="spirit-bar-fill" class="spirit-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+        <button id="advance-phase-btn" class="advance-btn hidden" type="button">
+          Unlock Next Phase &rarr;
+        </button>
+      </header>
+
+      <!-- Left HUD: Satchel & Blessing Buffs -->
+      <aside id="left-hud">
+        <section class="hud-panel">
+          <h2>Harvest Satchel</h2>
+          <div class="inventory-grid">
+            <div class="inv-item" title="Ivory White Rice Powder">
+              <span class="swatch" style="background:#f8f4e8"></span>
+              <span>White Powder</span>
+              <strong id="inv-white">0</strong>
+            </div>
+            <div class="inv-item" title="Turmeric Yellow Powder">
+              <span class="swatch" style="background:#f4b41a"></span>
+              <span>Turmeric</span>
+              <strong id="inv-yellow">0</strong>
+            </div>
+            <div class="inv-item" title="Kumkum Vermilion Powder">
+              <span class="swatch" style="background:#d93829"></span>
+              <span>Kumkum</span>
+              <strong id="inv-red">0</strong>
+            </div>
+            <div class="inv-item" title="Parrot Green Powder">
+              <span class="swatch" style="background:#3aa655"></span>
+              <span>Green Powder</span>
+              <strong id="inv-green">0</strong>
+            </div>
+            <div class="inv-item" title="Indigo Blue Powder">
+              <span class="swatch" style="background:#2b59c3"></span>
+              <span>Indigo</span>
+              <strong id="inv-blue">0</strong>
+            </div>
+            <div class="inv-divider"></div>
+            <div class="inv-item">
+              <span class="emoji-icon">&#x1F33E;</span>
+              <span>Sugarcane</span>
+              <strong id="inv-sugarcane">0</strong>
+            </div>
+            <div class="inv-item">
+              <span class="emoji-icon">&#x1F33C;</span>
+              <span>Marigold Petals</span>
+              <strong id="inv-marigold">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="hud-panel buffs-panel">
+          <h2>Blessing Buffs</h2>
+          <div class="buff-row">
+            <span>Movement Speed</span>
+            <strong id="buff-speed">+0%</strong>
+          </div>
+          <div class="buff-row">
+            <span>Jump &amp; Agility</span>
+            <strong id="buff-jump">+0%</strong>
+          </div>
+          <div class="buff-row">
+            <span>Kite String Strength</span>
+            <strong id="buff-string">+0%</strong>
+          </div>
+          <div class="courtyard-progress">
+            <span>Courtyard Muggus:</span>
+            <strong id="muggu-count">0 / 4</strong>
+          </div>
+          <div class="buff-row">
+            <span>Village Trust:</span>
+            <strong id="npc-trust-total">35</strong>
+          </div>
+          <div class="stamina-wrap">
+            <span>Rooftop Stamina</span>
+            <div class="tension-track" style="width:100%">
+              <div id="stamina-bar-fill" class="stamina-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="phase-objective-panel" class="hud-panel">
+          <h2>Current Tasks</h2>
+          <ul id="objective-list" class="objective-list"></ul>
+        </section>
+      </aside>
+
+      <!-- Context Interaction Prompt -->
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <span class="key-badge">E</span>
+        <span id="interact-text">Draw Muggu in Courtyard</span>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast-banner" class="toast-banner hidden"></div>
+
+      <!-- Top-Down Muggu / Rangoli Drawing Studio Overlay -->
+      <section id="muggu-studio" class="muggu-studio hidden">
+        <div class="muggu-top-bar">
+          <div>
+            <h2 id="muggu-courtyard-name">House Courtyard — Muggu Studio</h2>
+            <p class="muggu-hint">Drag to sprinkle rice powder freehand. Symmetrical patterns &amp; color variety grant stronger Blessing Buffs!</p>
+          </div>
+          <div class="muggu-metrics">
+            <div class="metric-box">
+              <span>Symmetry</span>
+              <strong id="metric-symmetry">0%</strong>
+            </div>
+            <div class="metric-box">
+              <span>Color Variety</span>
+              <strong id="metric-colors">0 / 5</strong>
+            </div>
+            <div class="metric-box">
+              <span>Pattern Detail</span>
+              <strong id="metric-coverage">0%</strong>
+            </div>
+            <div class="metric-box blessing-preview">
+              <span>Blessing Rank</span>
+              <strong id="metric-rank">Unblessed</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="muggu-bottom-dock">
+          <div class="palette-group" id="powder-palette">
+            <button type="button" class="color-btn active" data-color="white" title="Ivory White">
+              <span class="dot" style="background:#f8f4e8"></span>
+              <span class="label">White</span>
+              <span class="count" id="brush-count-white">∞</span>
+            </button>
+            <button type="button" class="color-btn" data-color="yellow" title="Turmeric Yellow">
+              <span class="dot" style="background:#f4b41a"></span>
+              <span class="label">Turmeric</span>
+              <span class="count" id="brush-count-yellow">0</span>
+            </button>
+            <button type="button" class="color-btn" data-color="red" title="Kumkum Red">
+              <span class="dot" style="background:#d93829"></span>
+              <span class="label">Kumkum</span>
+              <span class="count" id="brush-count-red">0</span>
+            </button>
+            <button type="button" class="color-btn" data-color="green" title="Parrot Green">
+              <span class="dot" style="background:#3aa655"></span>
+              <span class="label">Green</span>
+              <span class="count" id="brush-count-green">0</span>
+            </button>
+            <button type="button" class="color-btn" data-color="blue" title="Indigo Blue">
+              <span class="dot" style="background:#2b59c3"></span>
+              <span class="label">Indigo</span>
+              <span class="count" id="brush-count-blue">0</span>
+            </button>
+          </div>
+
+          <div class="tools-group">
+            <label class="tool-label">
+              Brush
+              <input id="brush-size" type="range" min="4" max="24" value="10" />
+            </label>
+            <button type="button" id="toggle-grid-btn" class="tool-btn active">Pulli Dots: On</button>
+            <button type="button" id="toggle-mirror-btn" class="tool-btn">Symmetry: Freehand</button>
+            <button type="button" id="undo-stroke-btn" class="tool-btn">Undo</button>
+            <button type="button" id="clear-muggu-btn" class="tool-btn danger">Clear</button>
+          </div>
+
+          <div class="actions-group">
+            <button type="button" id="exit-muggu-btn" class="tool-btn">Cancel (Esc)</button>
+            <button type="button" id="complete-muggu-btn" class="primary-btn">Bless Courtyard</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right HUD: Kite Skins, Lore Notes & Physics Tuner -->
+      <aside id="right-hud" class="right-hud hidden">
+        <section class="hud-panel">
+          <h2>Patang Skins &amp; Lore</h2>
+          <div id="skin-list" class="skin-list"></div>
+          <div class="inv-divider"></div>
+          <div id="lore-list" class="lore-list"></div>
+        </section>
+
+        <section class="hud-panel">
+          <div class="tuner-header">
+            <h2>Kite Physics Tuner</h2>
+            <button type="button" id="toggle-tuner-btn" class="mini-btn">Show</button>
+          </div>
+          <div id="physics-tuner" class="physics-tuner hidden">
+            <label>Gravity <span id="val-gravity">6.4</span>
+              <input type="range" data-param="gravity" min="2" max="14" step="0.2" value="6.4" />
+            </label>
+            <label>Air Drag <span id="val-airDrag">0.045</span>
+              <input type="range" data-param="airDrag" min="0.01" max="0.14" step="0.005" value="0.045" />
+            </label>
+            <label>Lift Coeff <span id="val-liftCoefficient">1.48</span>
+              <input type="range" data-param="liftCoefficient" min="0.6" max="2.6" step="0.05" value="1.48" />
+            </label>
+            <label>String Strength <span id="val-stringStrength">1.0</span>
+              <input type="range" data-param="stringStrength" min="0.5" max="2.5" step="0.05" value="1.0" />
+            </label>
+            <label>Wind Speed <span id="val-windBaseSpeed">8.8</span>
+              <input type="range" data-param="windBaseSpeed" min="3" max="16" step="0.4" value="8.8" />
+            </label>
+            <label>Gust Strength <span id="val-gustStrength">5.5</span>
+              <input type="range" data-param="gustStrength" min="0" max="12" step="0.5" value="5.5" />
+            </label>
+            <label>Pull Climb <span id="val-pullClimbForce">13.5</span>
+              <input type="range" data-param="pullClimbForce" min="5" max="24" step="0.5" value="13.5" />
+            </label>
+            <label>Dheel Drift <span id="val-dheelDriftMultiplier">1.75</span>
+              <input type="range" data-param="dheelDriftMultiplier" min="1.1" max="2.8" step="0.05" value="1.75" />
+            </label>
+            <button type="button" id="reset-tuner-btn" class="tool-btn">Reset Defaults</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Phase 3 Kite Combat HUD -->
+      <section id="kite-hud" class="kite-hud hidden">
+        <div class="kite-hud-top">
+          <span id="kite-action-badge" class="action-badge">GLIDING</span>
+          <span id="kite-rival-status" class="rival-status">Orbiting Rival Kites — Cross lines to duel!</span>
+          <button type="button" id="stop-kite-btn" class="tool-btn">Reel Down (Esc)</button>
+        </div>
+        <div class="kite-hud-metrics">
+          <div class="kite-stat">
+            <span>Altitude</span>
+            <strong id="kite-altitude">0 m</strong>
+          </div>
+          <div class="kite-stat">
+            <span>Wind</span>
+            <strong id="kite-wind-speed">0 m/s</strong>
+          </div>
+          <div class="kite-stat">
+            <span>Tension Meter</span>
+            <div class="tension-track">
+              <div id="kite-tension-fill" class="tension-fill"></div>
+            </div>
+            <strong id="kite-tension-pct">0%</strong>
+          </div>
+          <div class="kite-stat">
+            <span>Cutting Power</span>
+            <strong id="kite-cut-power">0%</strong>
+          </div>
+        </div>
+        <div class="kite-controls-hint">
+          <strong>W/S</strong> Pitch &bull; <strong>A/D</strong> Steer &bull; <strong>Space / Left Click</strong> Pull (Kheech) &bull; <strong>Shift / Right Click</strong> Release (Dheel)
+        </div>
+      </section>
+
+      <!-- Phase 4 Ceremonial Pongal Hearth Mini-Game HUD -->
+      <section id="pongal-hud" class="kite-hud hidden">
+        <div class="kite-hud-top">
+          <span id="pongal-dir-badge" class="action-badge">SIMMERING</span>
+          <span id="pongal-status" class="rival-status">Keep Heat inside 52%–88% until Boil reaches 100%!</span>
+          <button type="button" id="pongal-exit-btn" class="tool-btn">Step Back (Esc)</button>
+        </div>
+        <div class="kite-hud-metrics">
+          <div class="kite-stat">
+            <span>Hearth Heat</span>
+            <div class="tension-track">
+              <div id="pongal-heat-fill" class="tension-fill"></div>
+            </div>
+          </div>
+          <div class="kite-stat">
+            <span>Boil Crest</span>
+            <div class="tension-track">
+              <div id="pongal-boil-fill" class="boil-fill"></div>
+            </div>
+          </div>
+          <button type="button" id="pongal-stoke-btn" class="tool-btn">Stoke Fire (F)</button>
+          <button type="button" id="pongal-cool-btn" class="tool-btn">Cool Stir (C)</button>
+          <button type="button" id="pongal-catch-btn" class="primary-btn">Catch East Overflow (Space)</button>
+        </div>
+      </section>
+
+      <!-- Phase 4 Lantern-Kite Night Sky Glide HUD -->
+      <section id="night-hud" class="kite-hud hidden">
+        <div class="kite-hud-top">
+          <span class="action-badge kheech">LANTERN-KITE GLIDE</span>
+          <span id="night-status" class="rival-status">Pass through Golden Rings while avoiding Ash Gusts!</span>
+          <button type="button" id="stop-night-glide-btn" class="tool-btn">Land (Esc)</button>
+        </div>
+        <div class="kite-hud-metrics">
+          <div class="kite-stat">
+            <span>Golden Rings</span>
+            <strong id="night-rings">0 / 6</strong>
+          </div>
+          <div class="kite-stat">
+            <span>Altitude</span>
+            <strong id="night-alt">22 m</strong>
+          </div>
+          <div class="kite-controls-hint">
+            <strong>W/S</strong> Pitch &bull; <strong>A/D</strong> Steer &bull; <strong>Space</strong> Thermal Boost
+          </div>
+        </div>
+      </section>
+
+      <!-- True Ending Cinematic Summary Modal -->
+      <div id="true-ending-overlay" class="welcome-overlay hidden">
+        <div class="welcome-card">
+          <div class="welcome-badge">True Ending Unlocked</div>
+          <h1>Makar Sankranti — Skyward!</h1>
+          <p>
+            You painted symmetrical <strong>Muggu</strong> at Dawn, mastered the <strong>Rooftop Arena</strong> at Noon,
+            caught the auspicious East <strong>Pongal</strong> overflow at Dusk, and released regrets into the <strong>Bhogi Bonfire</strong> at Night!
+          </p>
+          <div id="ending-stats" class="welcome-phases"></div>
+          <div class="welcome-actions">
+            <button id="continue-roam-btn" type="button" class="primary-btn large">Continue Free-Roaming</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Controls Bar -->
+      <footer id="controls-bar">
+        <span><strong>WASD</strong> Move</span>
+        <span><strong>Space</strong> Jump / Vault</span>
+        <span><strong>Shift</strong> Sprint</span>
+        <span><strong>G</strong> Grapple Rooftop</span>
+        <span><strong>Drag Mouse / Q &amp; R</strong> Orbit Camera</span>
+        <span><strong>E</strong> Interact / Draw Muggu</span>
+        <span><strong>Scroll</strong> Zoom</span>
+      </footer>
+
+      <!-- Welcome / Controls Intro Modal -->
+      <div id="welcome-overlay" class="welcome-overlay">
+        <div class="welcome-card">
+          <div class="welcome-badge">Sankranti Village Sandbox</div>
+          <h1>Sankranti Skyward</h1>
+          <p>
+            Celebrate Makar Sankranti across <strong>four times of day</strong>.
+            Fill the <strong>Festival Spirit Meter</strong> to advance from Dawn to Night!
+          </p>
+          <div class="welcome-phases">
+            <div><strong>Phase 1 — Dawn:</strong> Platform through fields &amp; terraces to gather colored rice powders, sugarcane, and marigold petals. Draw radial 4/6/8-way <em>Muggu</em> in courtyards for <strong>Blessing Buffs</strong>!</div>
+            <div><strong>Phase 2 — Noon (Rooftop Arena):</strong> Leap across terraced rooftops, fly custom kites with 3D wind tension, and slice rival kites using <em>Kheech</em> &amp; <em>Dheel</em>!</div>
+            <div><strong>Phase 3 — Dusk (Hearth &amp; Bull Run):</strong> Cook the ceremonial Pongal pot to overflow East and vault festival bulls for golden ribbons.</div>
+            <div><strong>Phase 4 — Night (Bhogi Finale):</strong> Burn wooden regret tokens in the bonfire to trigger fireworks, then glide on a lantern-kite through golden rings!</div>
+          </div>
+          <div class="welcome-actions">
+            <button id="start-game-btn" type="button" class="primary-btn large">Enter Village at Dawn</button>
+            <button id="jump-noon-btn" type="button" class="tool-btn large-alt">Noon: Rooftop Arena</button>
+            <button id="jump-dusk-btn" type="button" class="tool-btn large-alt">Dusk: Hearth &amp; Bull Run</button>
+            <button id="jump-night-btn" type="button" class="tool-btn large-alt">Night: Bhogi Finale</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
