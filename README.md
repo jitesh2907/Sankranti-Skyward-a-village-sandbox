@@ -33,21 +33,23 @@ Makar Sankranti marks the sun's northward journey (*Uttarayana*) and the winter 
 
 ## 3. Game Features and Gameplay Mechanics
 
-### Phase 1: Dawn — The Rangoli & Harvest
+## Full day Festive feast
+
+### Dawn — The Rangoli & Harvest
 - **Light Platforming & Gathering:** Explore East sugarcane bunds, hay bales, bullock carts, West marigold terraces, and the North lookout to collect **White, Turmeric, Kumkum, Green, and Indigo Rice Powders**, **Sugarcane**, and **Marigold Petals**.
 - **Interactive 3D Ground Decal Painter (`CourtyardGrid`):** Enter top-down brush mode (`E`) at any house courtyard (*Kaveri Illam*, *Marigold House*, *Surya Illam*, *Nila Illam*) to paint onto a `512x512` `CanvasTexture` decal with raised 3D powder beads.
 - **Radial Symmetry & Blessing Buffs:** Toggle **Freehand**, **4-Way**, **6-Way**, or **8-Way** radial symmetry plus optional *Pulli* dot guides. Real-time symmetry, color variety, and coverage evaluation awards **Blessing Buffs** (**Movement Speed** up to `+45%`, **Jump & Agility** up to `+28%`, **Kite String Strength** up to `+85%`).
 
-### Phase 2: Noon — The Rooftop Arena
+### Noon — The Rooftop Arena
 - **Rooftop Traversal (`RooftopController`):** Sprint (`Shift`), auto-vault low ledges, manage **Rooftop Stamina**, and fire a 3D grapple hook (`G`) to glowing anchor posts to zip across terraced rooftops.
 - **3D Aerodynamic Kite Physics (`KiteTetherPhysics` & `WindFieldSystem`):** Launch your patang from any rooftop pad (`E`). Sample a live 3D wind vector field with altitude shear, thermal updrafts, and gusts while managing the **Tension Meter** and tuning live parameters (`gravity`, `airDrag`, `liftCoefficient`, `stringStrength`, `windBaseSpeed`, `gustStrength`, `pullClimbForce`, `dheelDriftMultiplier`) via the **Kite Physics Tuner**.
 - **Patang Combat (*Kheech* vs. *Dheel*) & Rival AI:** 3 rival NPC kites follow a 4-state AI state machine (**Patrol → Engage → Tug → Cut**) with visual halo telegraphs and audio cues. Use **Dheel** (`Shift` / Right Click) to slip and wrap lines, then **Kheech** (`Space` / Left Click) to slice rivals and collect fallen cut kites on rooftops for rare **Patang Skins** and **Lore Notes**.
 
-### Phase 3: Dusk — The Pongal Hearth & Bull Run
+### Dusk — The Pongal Hearth & Bull Run
 - **Ceremonial Pongal Hearth Mini-Game:** Balance hearth heat (`F` Stoke / `C` Cool Stir) inside the simmer zone (`52%–88%`) without boiling over early, then press `Space` to catch the exact moment the milk foam crests toward **East**.
 - **Jallikattu-Inspired Agile Dodge Arena:** Painted festival bulls (*Vellai* and *Mayil*) trot, paw the ground with glowing amber charge-lane telegraphs, and dash across the plaza. Time your `Space` jump to vault cleanly over their backs and grab **Golden Ribbons**.
 
-### Phase 4: Night — The Bhogi Bonfire & Sky Lantern Finale
+### Night — The Bhogi Bonfire & Sky Lantern Finale
 - **Regret Tokens & Firework Release:** Gather carved wooden regret tokens around the plaza and burn them (`E`) in the giant community Bhogi bonfire to trigger dynamic 3D fireworks and rising sky lanterns.
 - **Lantern-Kite Glide & True Ending Cinematic:** Launch on a glowing lantern-kite (`W/S` pitch, `A/D` steer, `Space` thermal boost) to pass through **6 Golden Rings** while dodging swirling **Ash Gusts**, unlocking the panoramic True Ending cinematic.
 
